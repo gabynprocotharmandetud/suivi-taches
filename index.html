@@ -4,101 +4,100 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tâches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- 
-Nouveau style
- · TXT
   <style>
     :root {
       color-scheme: light;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-title: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --font: "Ubuntu", -apple-system, BlinkMacSystemFont, sans-serif;
       --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-      --t: 140ms;
- 
-      /* Fond (inchangé) */
+      --t: 150ms;
+
+      /* Fond et bulles conservés */
       --bg: #eff1f4;
       --orb-1: rgba(176, 192, 214, 0.52);
       --orb-2: rgba(206, 215, 228, 0.62);
       --orb-3: rgba(186, 206, 200, 0.36);
- 
-      --glass: rgba(255, 255, 255, 0.66);
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --hairline: rgba(15, 23, 42, 0.09);
-      --line-hover: rgba(15, 23, 42, 0.2);
-      --focus: rgba(15, 23, 42, 0.55);
-      --shadow: 0 8px 28px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.85);
- 
+
+      /* Surfaces sans liseré clair plus lumineux */
+      --surface: rgba(255, 255, 255, 0.68);
+      --surface-elevated: rgba(255, 255, 255, 0.84);
+      --line: rgba(22, 27, 38, 0.08);
+      --line-hover: rgba(22, 27, 38, 0.16);
+      --focus: rgba(22, 27, 38, 0.42);
+      --shadow: 0 12px 32px rgba(22, 27, 38, 0.05);
+
       --text: #161b26;
       --text-muted: #566070;
-      --text-faint: #727b89;
- 
-      --field-bg: rgba(255, 255, 255, 0.45);
-      --field-bg-on: rgba(255, 255, 255, 0.88);
- 
-      --btn-bg: #1b2230;
-      --btn-text: #ffffff;
-      --btn-hover: #2e384b;
- 
-      /* Points de statut */
+      --text-faint: #7b8494;
+
+      --field: rgba(22, 27, 38, 0.04);
+      --field-on: rgba(22, 27, 38, 0.075);
+
+      --btn-bg: #161b26;
+      --btn-text: #f6f7f9;
+      --btn-hover: #2b3344;
+
       --dot-encours: #4a6fa8;
       --dot-valider: #b98231;
       --dot-faite: #52846a;
       --dot-postee: #8b909b;
- 
+
       --dot-ok: #52846a;
       --dot-wait: #b98231;
       --dot-err: #b4443c;
       --danger-soft: rgba(180, 68, 60, 0.09);
- 
-      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23727b89' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237b8494' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
     }
- 
+
     [data-theme="dark"] {
       color-scheme: dark;
- 
+
       --bg: #0e1013;
       --orb-1: rgba(68, 83, 106, 0.28);
       --orb-2: rgba(36, 49, 71, 0.34);
       --orb-3: rgba(45, 68, 63, 0.20);
- 
-      --glass: rgba(24, 27, 33, 0.66);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --hairline: rgba(255, 255, 255, 0.08);
-      --line-hover: rgba(255, 255, 255, 0.18);
-      --focus: rgba(255, 255, 255, 0.55);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
- 
+
+      --surface: rgba(22, 25, 31, 0.72);
+      --surface-elevated: rgba(30, 34, 42, 0.88);
+      --line: rgba(233, 235, 239, 0.07);
+      --line-hover: rgba(233, 235, 239, 0.16);
+      --focus: rgba(233, 235, 239, 0.42);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+
       --text: #e9ebef;
       --text-muted: #9fa8b6;
       --text-faint: #7a8494;
- 
-      --field-bg: rgba(255, 255, 255, 0.03);
-      --field-bg-on: rgba(255, 255, 255, 0.07);
- 
+
+      --field: rgba(233, 235, 239, 0.045);
+      --field-on: rgba(233, 235, 239, 0.09);
+
       --btn-bg: #e9ebef;
       --btn-text: #0e1013;
-      --btn-hover: #cfd4dd;
- 
+      --btn-hover: #cfd5df;
+
       --dot-encours: #8aa8d8;
       --dot-valider: #d6a95c;
       --dot-faite: #86b89b;
       --dot-postee: #9298a4;
- 
+
       --dot-ok: #86b89b;
       --dot-wait: #d6a95c;
       --dot-err: #e5877e;
       --danger-soft: rgba(229, 135, 126, 0.12);
- 
-      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237a8494' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237a8494' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
     }
- 
+
     *, *::before, *::after { box-sizing: border-box; }
- 
+
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 28px 18px 48px;
+      padding: 32px 20px 56px;
       position: relative;
       overflow-x: hidden;
       font-family: var(--font);
@@ -107,10 +106,10 @@ Nouveau style
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.3s var(--ease), color 0.25s var(--ease);
     }
- 
+
     .hidden { display: none !important; }
- 
-    /* ---------- Bulles floues (inchangées) ---------- */
+
+    /* Bulles floues d'arrière-plan */
     .ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .orb {
       position: absolute;
@@ -146,177 +145,249 @@ Nouveau style
       from { transform: translate(0, 0) scale(0.96); }
       to   { transform: translate(75px, -95px) scale(1.09); }
     }
- 
-    /* ---------- Surfaces ---------- */
+
     .glass {
       position: relative;
       z-index: 1;
-      background-color: var(--glass);
-      backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%);
-      border: 1px solid var(--glass-border);
+      background-color: var(--surface);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
       box-shadow: var(--shadow);
-      transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+      transition: background-color 0.25s var(--ease);
     }
-    .container { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; }
- 
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-    .fade-in { animation: fade-in 0.25s var(--ease) both; }
- 
-    /* ---------- Champs et boutons : seules les couleurs changent ---------- */
+    .fade-in { animation: fade-in 0.24s var(--ease) both; }
+
+    /* Contrôles */
     .input, .textarea, .status-select {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
       line-height: 20px;
       color: var(--text);
-      background-color: var(--field-bg);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      outline: 2px solid transparent;
+      background-color: var(--field);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      outline: none;
       transition: background-color var(--t), border-color var(--t);
     }
-    .input:hover, .textarea:hover, .status-select:hover { border-color: var(--line-hover); }
+    .input:hover, .textarea:hover, .status-select:hover {
+      background-color: var(--field-on);
+    }
     .input:focus, .textarea:focus, .status-select:focus-visible {
+      background-color: var(--surface-elevated);
       border-color: var(--focus);
-      background-color: var(--field-bg-on);
     }
     .input::placeholder, .textarea::placeholder { color: var(--text-faint); }
- 
-    .input { height: 42px; padding: 0 13px; }
- 
+
+    .input { height: 42px; padding: 0 14px; }
+
     .btn-primary {
       height: 42px;
-      padding: 0 20px;
+      padding: 0 22px;
       font-family: inherit;
       font-size: 14px;
       font-weight: 500;
       white-space: nowrap;
       color: var(--btn-text);
       background-color: var(--btn-bg);
-      border: 1px solid transparent;
-      border-radius: 10px;
+      border: 0;
+      border-radius: 12px;
       cursor: pointer;
       transition: background-color var(--t);
     }
     .btn-primary:hover { background-color: var(--btn-hover); }
- 
+
     .theme-btn, .btn-ghost {
-      height: 34px;
+      height: 36px;
       color: var(--text);
-      background-color: var(--field-bg);
-      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      border: 0;
       border-radius: 999px;
       cursor: pointer;
-      transition: background-color var(--t), border-color var(--t);
+      transition: background-color var(--t);
     }
-    .theme-btn:hover, .btn-ghost:hover {
-      background-color: var(--field-bg-on);
-      border-color: var(--line-hover);
-    }
+    .theme-btn:hover, .btn-ghost:hover { background-color: var(--surface-elevated); }
     .theme-btn {
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
       justify-content: center;
-      width: 34px;
+      width: 36px;
       padding: 0;
     }
     .theme-btn svg { width: 16px; height: 16px; }
-    .btn-ghost { padding: 0 15px; font-family: inherit; font-size: 13px; font-weight: 500; }
- 
+    .btn-ghost { padding: 0 16px; font-family: inherit; font-size: 13px; font-weight: 500; }
+
     button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
- 
-    /* ---------- Connexion ---------- */
-    .login-wrap { max-width: 380px; margin: 12vh auto 0; padding: 34px 30px; border-radius: 18px; }
-    .login-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+
+    /* Connexion */
+    .login-wrap {
+      max-width: 390px;
+      margin: 13vh auto 0;
+      padding: 36px 32px;
+      border-radius: 24px;
+    }
+    .login-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+    .login-wrap h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
     .login-wrap p { margin: 6px 0 0; font-size: 13.5px; color: var(--text-muted); }
     .field { margin-bottom: 16px; }
-    .field label { display: block; margin-bottom: 7px; font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
-    .login-wrap .error-msg, .error-msg { margin: 4px 0 12px; font-size: 13px; color: var(--dot-err); }
- 
-    /* ---------- En-tête ---------- */
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .error-msg { margin: 4px 0 12px; font-size: 13px; color: var(--dot-err); }
+
+    /* En-tête */
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      margin: 8px 0 26px;
+      margin-bottom: 18px;
     }
-    .header h1, .login-wrap h1 {
+    .header h1 {
       margin: 0;
-      font-family: var(--font-title);
-      font-weight: 400;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
     }
-    .header h1 { font-size: 34px; }
-    .login-wrap h1 { font-size: 27px; }
-    .header-sub { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
+    .header-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
     .header-actions { display: flex; align-items: center; gap: 8px; }
- 
+
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 34px;
-      padding: 0 13px;
+      height: 36px;
+      padding: 0 14px;
       font-size: 12.5px;
+      font-weight: 500;
       color: var(--text-muted);
-      border-color: var(--hairline);
       border-radius: 999px;
       box-shadow: none;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--dot-wait); }
     .dot.ok { background-color: var(--dot-ok); }
     .dot.err { background-color: var(--dot-err); }
- 
-    /* ---------- Ajout ---------- */
+
+    /* Barre supérieure : ajout + filtres compacts */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border-radius: 22px;
+    }
     .add-bar {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto;
       gap: 10px;
-      padding: 12px;
-      margin-bottom: 18px;
-      border-radius: 16px;
+      align-items: center;
     }
- 
-    /* ---------- Tableau ---------- */
-    .table-card { border-radius: 16px; overflow-x: auto; }
-    table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
-    th {
-      padding: 15px 20px 12px;
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px;
+      font-family: inherit;
       font-size: 12.5px;
       font-weight: 500;
-      text-align: left;
       color: var(--text-muted);
-      border-bottom: 1px solid var(--hairline);
+      background-color: transparent;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color var(--t), color var(--t);
     }
-    td { padding: 18px 20px; vertical-align: top; }
-    tbody tr { border-bottom: 1px solid var(--hairline); transition: background-color var(--t); }
+    .filter-chip:hover {
+      color: var(--text);
+      background-color: var(--field);
+    }
+    .filter-chip.active {
+      color: var(--text);
+      background-color: var(--field-on);
+    }
+    .filter-chip .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      opacity: 0.55;
+    }
+    .filter-chip[data-filter="En cours"] .chip-dot { background-color: var(--dot-encours); opacity: 1; }
+    .filter-chip[data-filter="À valider"] .chip-dot { background-color: var(--dot-valider); opacity: 1; }
+    .filter-chip[data-filter="Faite"] .chip-dot    { background-color: var(--dot-faite); opacity: 1; }
+    .filter-chip[data-filter="Postée"] .chip-dot   { background-color: var(--dot-postee); opacity: 1; }
+    .filter-count { color: var(--text-faint); font-weight: 400; }
+
+    /* Tableau horizontal */
+    .table-card { border-radius: 22px; overflow-x: auto; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+    th {
+      padding: 16px 22px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 18px 22px; vertical-align: top; }
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background-color var(--t);
+    }
     tbody tr:last-child { border-bottom: 0; }
-    tbody tr:hover { background-color: rgba(128, 138, 155, 0.05); }
- 
-    .col-task { width: 34%; }
+    tbody tr:hover { background-color: var(--field); }
+
+    .col-task { width: 35%; }
     .col-status { width: 18%; }
-    .col-mod { width: 41%; }
+    .col-mod { width: 40%; }
     .col-act { width: 7%; text-align: right; }
- 
-    .task-title { padding-top: 7px; font-size: 15px; font-weight: 600; line-height: 20px; }
-    .task-desc { margin-top: 5px; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
- 
-    /* ---------- Statuts : point de couleur sur fond neutre ---------- */
+
+    .task-title { padding-top: 8px; font-size: 15px; font-weight: 500; line-height: 20px; }
+    .task-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+
     .status-select {
       --st-dot: var(--dot-postee);
-      height: 34px;
-      min-width: 132px;
-      max-width: 156px;
-      padding: 0 28px;
+      height: 36px;
+      min-width: 136px;
+      max-width: 164px;
+      padding: 0 30px;
       font-size: 13px;
       font-weight: 500;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       appearance: none;
       -webkit-appearance: none;
@@ -324,7 +395,7 @@ Nouveau style
         radial-gradient(circle closest-side, var(--st-dot) 0 88%, transparent 100%),
         var(--chevron);
       background-repeat: no-repeat;
-      background-position: 11px 50%, right 9px center;
+      background-position: 12px 50%, right 10px center;
       background-size: 8px 8px, 12px 12px;
     }
     .status-select.st-encours { --st-dot: var(--dot-encours); }
@@ -332,41 +403,40 @@ Nouveau style
     .status-select.st-faite   { --st-dot: var(--dot-faite); }
     .status-select.st-postee  { --st-dot: var(--dot-postee); }
     .status-select option { background-color: var(--bg); color: var(--text); }
- 
+
     .textarea {
       display: block;
-      min-height: 56px;
-      padding: 6px 11px;
+      min-height: 58px;
+      padding: 8px 12px;
       font-size: 13.5px;
       resize: vertical;
     }
- 
+
     .btn-del {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       color: var(--text-faint);
       background-color: transparent;
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       transition: background-color var(--t), color var(--t);
     }
     .btn-del:hover { color: var(--dot-err); background-color: var(--danger-soft); }
     .btn-del svg { width: 16px; height: 16px; }
- 
-    .empty { padding: 44px 18px; text-align: center; font-size: 13.5px; color: var(--text-muted); }
- 
+
+    .empty { padding: 48px 20px; text-align: center; font-size: 13.5px; color: var(--text-muted); }
+
     @media (max-width: 720px) {
-      body { padding: 18px 12px 36px; }
+      body { padding: 18px 12px 40px; }
       .add-bar { grid-template-columns: 1fr; }
-      .header h1 { font-size: 28px; }
-      /* 16px : évite le zoom automatique d'iOS au focus */
+      .header h1 { font-size: 26px; }
       .input, .textarea, .status-select { font-size: 16px; }
     }
- 
+
     @media (prefers-reduced-motion: reduce) {
       .orb, .fade-in { animation: none !important; }
       *, *::before, *::after { transition-duration: 0.01ms !important; }
@@ -422,11 +492,14 @@ Nouveau style
       </div>
     </header>
 
-    <form id="add-task-form" class="add-bar glass">
-      <input type="text" id="new-title" class="input" placeholder="Nom de la tâche" required>
-      <input type="text" id="new-desc" class="input" placeholder="Description (optionnelle)">
-      <button type="submit" class="btn-primary">Ajouter</button>
-    </form>
+    <section class="toolbar glass" aria-label="Ajout et filtrage">
+      <form id="add-task-form" class="add-bar">
+        <input type="text" id="new-title" class="input" placeholder="Nom de la tâche" required>
+        <input type="text" id="new-desc" class="input" placeholder="Description (optionnelle)">
+        <button type="submit" class="btn-primary">Ajouter</button>
+      </form>
+      <div id="filters" class="filters" role="group" aria-label="Filtrer par statut"></div>
+    </section>
 
     <div class="table-card glass">
       <table>
@@ -447,7 +520,7 @@ Nouveau style
 
   <script>
     const SUPABASE_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c'; // sb_publishable_...
+    const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const STATUS_OPTIONS = ['En cours', 'À valider', 'Faite', 'Postée'];
@@ -455,9 +528,12 @@ Nouveau style
     const appScreen = document.getElementById('app-screen');
     const loginError = document.getElementById('login-error');
     const tasksBody = document.getElementById('tasks-body');
+    const filtersEl = document.getElementById('filters');
     const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
     let realtimeChannel = null;
+    let allTasks = [];
+    let activeFilter = 'Toutes';
     const timers = {};
 
     const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
@@ -497,6 +573,28 @@ Nouveau style
       return d.innerHTML;
     }
 
+    function renderFilters() {
+      const labels = ['Toutes', ...STATUS_OPTIONS];
+      filtersEl.innerHTML = labels.map(label => {
+        const count = label === 'Toutes'
+          ? allTasks.length
+          : allTasks.filter(t => t.status === label).length;
+        const dot = label === 'Toutes' ? '' : '<span class="chip-dot"></span>';
+        const active = activeFilter === label ? ' active' : '';
+        return `
+          <button type="button" class="filter-chip${active}" data-filter="${label}" onclick="setFilter('${label}')">
+            ${dot}<span>${label}</span><span class="filter-count">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      renderFilters();
+      renderTasks();
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       loginError.classList.add('hidden');
@@ -531,18 +629,21 @@ Nouveau style
       }
     });
 
-    async function fetchTasks() {
-      const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: true });
-      if (error) {
-        tasksBody.innerHTML = `<tr><td colspan="4" class="empty" style="color: var(--dot-err);">${escapeHtml(error.message)}</td></tr>`;
+    function renderTasks() {
+      const filtered = activeFilter === 'Toutes'
+        ? allTasks
+        : allTasks.filter(t => t.status === activeFilter);
+
+      if (!filtered.length) {
+        const msg = allTasks.length
+          ? `Aucune tâche avec le statut « ${escapeHtml(activeFilter)} ».`
+          : 'Aucune tâche pour le moment.';
+        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
         return;
       }
-      if (!data.length) {
-        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">Aucune tâche pour le moment.</td></tr>`;
-        return;
-      }
+
       const activeId = document.activeElement?.id;
-      tasksBody.innerHTML = data.map(task => `
+      tasksBody.innerHTML = filtered.map(task => `
         <tr>
           <td class="col-task">
             <div class="task-title">${escapeHtml(task.title)}</div>
@@ -573,6 +674,17 @@ Nouveau style
       if (activeId) document.getElementById(activeId)?.focus();
     }
 
+    async function fetchTasks() {
+      const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: true });
+      if (error) {
+        tasksBody.innerHTML = `<tr><td colspan="4" class="empty" style="color: var(--dot-err);">${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+      allTasks = data || [];
+      renderFilters();
+      renderTasks();
+    }
+
     document.getElementById('add-task-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const titleInput = document.getElementById('new-title');
@@ -593,6 +705,8 @@ Nouveau style
       if (updates.status) {
         const el = document.getElementById(`status-${id}`);
         if (el) el.className = `status-select ${getStatusClass(updates.status)}`;
+        allTasks = allTasks.map(t => t.id === id ? { ...t, status: updates.status } : t);
+        renderFilters();
       }
       await db.from('tasks').update(updates).eq('id', id);
     }
