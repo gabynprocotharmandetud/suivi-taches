@@ -1,225 +1,243 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suivi de Tâches Collaboratif</title>
-    <!-- Tailwind CSS pour un design propre et moderne -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SDK Supabase v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi de Tâches Collaboratif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8 font-sans">
 
-    <div class="max-w-6xl mx-auto">
-        <!-- En-tête -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900">Tableau de suivi des tâches</h1>
-                <p class="text-sm text-slate-500">Synchronisation en temps réel via Supabase</p>
-            </div>
-            <div class="flex items-center gap-2 text-sm bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200">
-                <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="status-text" class="text-slate-600 font-medium">Connexion...</span>
-            </div>
-        </header>
+  <!-- ÉCRAN DE CONNEXION -->
+  <div id="login-screen" class="max-w-sm mx-auto mt-20 bg-white p-6 rounded-xl shadow-sm border border-slate-200 hidden">
+    <h1 class="text-xl font-bold text-slate-900 mb-1">Connexion</h1>
+    <p class="text-sm text-slate-500 mb-5">Accès réservé au suivi de tâches</p>
 
-        <!-- Formulaire d'ajout de tâche -->
-        <form id="add-task-form" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-3">
-            <input type="text" id="new-title" placeholder="Nom de la tâche *" required
-                class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-            <input type="text" id="new-desc" placeholder="Description (optionnelle)"
-                class="flex-[2] px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-            <button type="submit" 
-                class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer whitespace-nowrap">
-                + Ajouter une tâche
-            </button>
-        </form>
+    <form id="login-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+        <input id="login-email" type="email" required placeholder="vous@exemple.com"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Mot de passe</label>
+        <input id="login-password" type="password" required placeholder="••••••••"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <p id="login-error" class="text-xs text-red-600 hidden"></p>
+      <button type="submit"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm transition-colors cursor-pointer">
+        Se connecter
+      </button>
+    </form>
+  </div>
 
-        <!-- Tableau horizontal -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[750px]">
-                <thead>
-                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
-                        <th class="p-4 w-2/5 font-semibold">Tâche (Nom & Description)</th>
-                        <th class="p-4 w-1/5 font-semibold">Statut</th>
-                        <th class="p-4 w-2/5 font-semibold">Modifications</th>
-                        <th class="p-4 w-12 text-center font-semibold">Action</th>
-                    </tr>
-                </thead>
-                <tbody id="tasks-body" class="divide-y divide-slate-200">
-                    <!-- Les lignes seront injectées ici par JavaScript -->
-                    <tr>
-                        <td colspan="4" class="p-8 text-center text-slate-400 text-sm">Chargement des tâches...</td>
-                    </tr>
-                </tbody>
-            </table>
+  <!-- APPLICATION (masquée tant que non connecté) -->
+  <div id="app-screen" class="max-w-6xl mx-auto hidden">
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Tableau de suivi des tâches</h1>
+        <p class="text-sm text-slate-500">Connecté en tant que <span id="user-email" class="font-medium text-slate-700"></span></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 text-sm bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text" class="text-slate-600 font-medium">Connexion...</span>
         </div>
+        <button onclick="logout()"
+          class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <form id="add-task-form" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-3">
+      <input type="text" id="new-title" placeholder="Nom de la tâche *" required
+        class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+      <input type="text" id="new-desc" placeholder="Description (optionnelle)"
+        class="flex-[2] px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+      <button type="submit"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer whitespace-nowrap">
+        + Ajouter une tâche
+      </button>
+    </form>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[750px]">
+        <thead>
+          <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
+            <th class="p-4 w-2/5 font-semibold">Tâche (Nom & Description)</th>
+            <th class="p-4 w-1/5 font-semibold">Statut</th>
+            <th class="p-4 w-2/5 font-semibold">Modifications</th>
+            <th class="p-4 w-12 text-center font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tasks-body" class="divide-y divide-slate-200">
+          <tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">Chargement...</td></tr>
+        </tbody>
+      </table>
     </div>
+  </div>
 
-    <script>
-        // --- CONFIGURATION SUPABASE ---
-        const SUPABASE_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script>
+    const SUPABASE_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c'; // sb_publishable_...
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const STATUS_OPTIONS = ['En cours', 'À valider', 'Faite', 'Postée'];
-        const tasksBody = document.getElementById('tasks-body');
-        const statusDot = document.getElementById('status-dot');
-        const statusText = document.getElementById('status-text');
+    const STATUS_OPTIONS = ['En cours', 'À valider', 'Faite', 'Postée'];
+    const loginScreen = document.getElementById('login-screen');
+    const appScreen = document.getElementById('app-screen');
+    const loginError = document.getElementById('login-error');
+    const tasksBody = document.getElementById('tasks-body');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    let realtimeChannel = null;
+    const timers = {};
 
-        // Couleurs dynamiques selon le statut
-        function getStatusClasses(status) {
-            switch(status) {
-                case 'En cours': return 'bg-blue-50 text-blue-700 border-blue-200';
-                case 'À valider': return 'bg-amber-50 text-amber-700 border-amber-200';
-                case 'Faite': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                case 'Postée': return 'bg-purple-50 text-purple-700 border-purple-200';
-                default: return 'bg-slate-50 text-slate-700 border-slate-200';
-            }
-        }
+    function getStatusClasses(status) {
+      switch(status) {
+        case 'En cours': return 'bg-blue-50 text-blue-700 border-blue-200';
+        case 'À valider': return 'bg-amber-50 text-amber-700 border-amber-200';
+        case 'Faite': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'Postée': return 'bg-purple-50 text-purple-700 border-purple-200';
+        default: return 'bg-slate-50 text-slate-700 border-slate-200';
+      }
+    }
 
-        // Fonction utilitaire pour éviter les injections XSS
-        function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+    function escapeHtml(text) {
+      if (!text) return '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
 
-        // Charger toutes les tâches au démarrage
-        async function fetchTasks() {
-            const { data, error } = await supabaseClient
-                .from('tasks')
-                .select('*')
-                .order('created_at', { ascending: true });
+    // --- GESTION AUTHENTIFICATION ---
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
 
-            if (error) {
-                console.error('Erreur de chargement:', error);
-                tasksBody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-red-500 text-sm">Erreur de connexion à Supabase. Vérifiez vos clés API.</td></tr>`;
-                return;
-            }
-            renderTasks(data);
-        }
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginError.textContent = 'Email ou mot de passe incorrect.';
+        loginError.classList.remove('hidden');
+      }
+    });
 
-        // Afficher les tâches dans le tableau
-        function renderTasks(tasks) {
-            if (tasks.length === 0) {
-                tasksBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">Aucune tâche pour le moment. Ajoutez-en une ci-dessus !</td></tr>`;
-                return;
-            }
+    async function logout() {
+      if (realtimeChannel) {
+        await db.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      await db.auth.signOut();
+    }
 
-            // Conserver le focus si l'utilisateur est en train d'écrire dans un champ lors d'une mise à jour
-            const activeElementId = document.activeElement?.id;
-
-            tasksBody.innerHTML = tasks.map(task => `
-                <tr class="hover:bg-slate-50/80 transition-colors" id="row-${task.id}">
-                    <td class="p-4 align-top">
-                        <div class="font-semibold text-slate-900">${escapeHtml(task.title)}</div>
-                        ${task.description ? `<div class="text-sm text-slate-500 mt-1">${escapeHtml(task.description)}</div>` : ''}
-                    </td>
-                    <td class="p-4 align-top">
-                        <select 
-                            id="status-${task.id}"
-                            onchange="updateTask('${task.id}', { status: this.value })"
-                            class="w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition-colors ${getStatusClasses(task.status)}"
-                        >
-                            ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${task.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-                        </select>
-                    </td>
-                    <td class="p-4 align-top">
-                        <textarea 
-                            id="mod-${task.id}"
-                            rows="2"
-                            placeholder="Ajouter une note ou modification..."
-                            oninput="debouncedUpdate('${task.id}', this.value)"
-                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
-                        >${escapeHtml(task.modifications)}</textarea>
-                    </td>
-                    <td class="p-4 align-top text-center">
-                        <button onclick="deleteTask('${task.id}')" title="Supprimer la tâche"
-                            class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-
-            if (activeElementId) {
-                const el = document.getElementById(activeElementId);
-                if (el) el.focus();
-            }
-        }
-
-        // Ajouter une tâche
-        document.getElementById('add-task-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const titleInput = document.getElementById('new-title');
-            const descInput = document.getElementById('new-desc');
-
-            const { error } = await supabaseClient.from('tasks').insert([{
-                title: titleInput.value.trim(),
-                description: descInput.value.trim(),
-                status: 'En cours',
-                modifications: ''
-            }]);
-
-            if (!error) {
-                titleInput.value = '';
-                descInput.value = '';
-            }
-        });
-
-        // Mettre à jour une tâche dans Supabase
-        async function updateTask(id, updates) {
-            // Met à jour la couleur du select immédiatement
-            if (updates.status) {
-                const selectEl = document.getElementById(`status-${id}`);
-                if (selectEl) {
-                    selectEl.className = `w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition-colors ${getStatusClasses(updates.status)}`;
-                }
-            }
-            const { error } = await supabaseClient.from('tasks').update(updates).eq('id', id);
-            if (error) console.error('Erreur de mise à jour:', error);
-        }
-
-        // Anti-rebond (Debounce) pour sauvegarder le texte 500ms après la fin de la frappe
-        const timers = {};
-        function debouncedUpdate(id, value) {
-            clearTimeout(timers[id]);
-            timers[id] = setTimeout(() => {
-                updateTask(id, { modifications: value });
-            }, 500);
-        }
-
-        // Supprimer une tâche
-        async function deleteTask(id) {
-            if (!confirm('Supprimer cette tâche définitivement ?')) return;
-            await supabaseClient.from('tasks').delete().eq('id', id);
-        }
-
-        // --- ÉCOUTE EN TEMPS RÉEL (REALTIME) ---
-        supabaseClient
-            .channel('public:tasks')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, (payload) => {
-                // Si un autre utilisateur modifie un champ texte pendant que vous tapez sur une autre ligne,
-                // on recharge proprement sans écraser la ligne en cours de frappe
-                fetchTasks();
-            })
-            .subscribe((status) => {
-                if (status === 'SUBSCRIBED') {
-                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                    statusText.textContent = 'Synchronisé en direct';
-                } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-                    statusText.textContent = 'Déconnecté';
-                }
-            });
-
-        // Lancement initial
+    db.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        document.getElementById('user-email').textContent = session.user.email;
         fetchTasks();
-    </script>
+        startRealtime();
+      } else {
+        appScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+      }
+    });
+
+    // --- TÂCHES ---
+    async function fetchTasks() {
+      const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: true });
+      if (error) {
+        tasksBody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-red-500 text-sm">${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+      if (!data.length) {
+        tasksBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">Aucune tâche pour le moment.</td></tr>`;
+        return;
+      }
+      const activeId = document.activeElement?.id;
+      tasksBody.innerHTML = data.map(task => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="p-4 align-top">
+            <div class="font-semibold text-slate-900">${escapeHtml(task.title)}</div>
+            ${task.description ? `<div class="text-sm text-slate-500 mt-1">${escapeHtml(task.description)}</div>` : ''}
+          </td>
+          <td class="p-4 align-top">
+            <select id="status-${task.id}" onchange="updateTask('${task.id}', { status: this.value })"
+              class="w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${getStatusClasses(task.status)}">
+              ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${task.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+          </td>
+          <td class="p-4 align-top">
+            <textarea id="mod-${task.id}" rows="2" placeholder="Ajouter une note..."
+              oninput="debouncedUpdate('${task.id}', this.value)"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y">${escapeHtml(task.modifications)}</textarea>
+          </td>
+          <td class="p-4 align-top text-center">
+            <button onclick="deleteTask('${task.id}')" title="Supprimer"
+              class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      if (activeId) document.getElementById(activeId)?.focus();
+    }
+
+    document.getElementById('add-task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('new-title');
+      const descInput = document.getElementById('new-desc');
+      const { error } = await db.from('tasks').insert([{
+        title: titleInput.value.trim(),
+        description: descInput.value.trim(),
+        status: 'En cours',
+        modifications: ''
+      }]);
+      if (!error) {
+        titleInput.value = '';
+        descInput.value = '';
+      }
+    });
+
+    async function updateTask(id, updates) {
+      if (updates.status) {
+        const el = document.getElementById(`status-${id}`);
+        if (el) el.className = `w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${getStatusClasses(updates.status)}`;
+      }
+      await db.from('tasks').update(updates).eq('id', id);
+    }
+
+    function debouncedUpdate(id, value) {
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(() => updateTask(id, { modifications: value }), 500);
+    }
+
+    async function deleteTask(id) {
+      if (!confirm('Supprimer cette tâche définitivement ?')) return;
+      await db.from('tasks').delete().eq('id', id);
+    }
+
+    function startRealtime() {
+      if (realtimeChannel) return;
+      realtimeChannel = db
+        .channel('public:tasks')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, fetchTasks)
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+            statusText.textContent = 'Synchronisé en direct';
+          } else {
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+            statusText.textContent = 'Déconnecté';
+          }
+        });
+    }
+  </script>
 </body>
 </html>
