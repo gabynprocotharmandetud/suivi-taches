@@ -663,6 +663,10 @@
     const SUPABASE_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c';
     const ADMIN_UID = '7ae24dc0-2420-485b-a3b4-c1780e253875';
+
+    // Colle ici l'URL EXACTE copiée depuis Supabase > Edge Functions (ex: .../functions/v1/acc-s-utilisateurs)
+    const ADMIN_FUNCTION_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co/functions/v1/REMPLACE_PAR_TON_URL_EXACTE';
+
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const STATUS_OPTIONS = ['En cours', 'À valider', 'Terminée', 'Postée'];
@@ -1016,7 +1020,7 @@
       const { data: { session } } = await db.auth.getSession();
       if (!session) throw new Error('Session expirée');
 
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-users`, {
+      const res = await fetch(ADMIN_FUNCTION_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
