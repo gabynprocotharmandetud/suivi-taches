@@ -3,78 +3,513 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suivi de Tâches Collaboratif</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Tâches</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+      /* Palette claire — sobre, minérale */
+      --bg: #eff1f4;
+      --orb-1: rgba(203, 213, 225, 0.55);
+      --orb-2: rgba(226, 232, 240, 0.65);
+
+      --glass: rgba(255, 255, 255, 0.64);
+      --glass-strong: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --hairline: rgba(15, 23, 42, 0.08);
+      --shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+      --text: #111827;
+      --text-muted: #5b6472;
+      --text-faint: #8c95a3;
+
+      --input-bg: rgba(255, 255, 255, 0.55);
+      --input-border: rgba(15, 23, 42, 0.1);
+      --input-focus: rgba(15, 23, 42, 0.28);
+
+      --btn-bg: #111827;
+      --btn-text: #ffffff;
+      --btn-hover: #272f3d;
+
+      --ghost-bg: rgba(255, 255, 255, 0.55);
+      --ghost-hover: rgba(255, 255, 255, 0.9);
+
+      /* Statuts doux */
+      --st-encours-bg: rgba(59, 130, 246, 0.10);
+      --st-encours-tx: #1d4ed8;
+      --st-encours-bd: rgba(59, 130, 246, 0.22);
+
+      --st-valider-bg: rgba(217, 119, 6, 0.11);
+      --st-valider-tx: #b45309;
+      --st-valider-bd: rgba(217, 119, 6, 0.24);
+
+      --st-faite-bg: rgba(16, 185, 129, 0.11);
+      --st-faite-tx: #047857;
+      --st-faite-bd: rgba(16, 185, 129, 0.24);
+
+      --st-postee-bg: rgba(100, 116, 139, 0.12);
+      --st-postee-tx: #334155;
+      --st-postee-bd: rgba(100, 116, 139, 0.24);
+
+      --dot-ok: #10b981;
+      --dot-wait: #f59e0b;
+      --dot-err: #ef4444;
+    }
+
+    [data-theme="dark"] {
+      /* Palette sombre — graphite mat */
+      --bg: #0e1013;
+      --orb-1: rgba(55, 65, 81, 0.28);
+      --orb-2: rgba(30, 41, 59, 0.35);
+
+      --glass: rgba(26, 29, 35, 0.62);
+      --glass-strong: rgba(32, 36, 43, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --hairline: rgba(255, 255, 255, 0.07);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --text: #eef0f3;
+      --text-muted: #9aa3b2;
+      --text-faint: #677180;
+
+      --input-bg: rgba(12, 14, 18, 0.45);
+      --input-border: rgba(255, 255, 255, 0.1);
+      --input-focus: rgba(255, 255, 255, 0.28);
+
+      --btn-bg: #eef0f3;
+      --btn-text: #0e1013;
+      --btn-hover: #d8dde5;
+
+      --ghost-bg: rgba(255, 255, 255, 0.06);
+      --ghost-hover: rgba(255, 255, 255, 0.12);
+
+      --st-encours-bg: rgba(96, 165, 250, 0.14);
+      --st-encours-tx: #93c5fd;
+      --st-encours-bd: rgba(96, 165, 250, 0.26);
+
+      --st-valider-bg: rgba(251, 191, 36, 0.13);
+      --st-valider-tx: #fcd34d;
+      --st-valider-bd: rgba(251, 191, 36, 0.26);
+
+      --st-faite-bg: rgba(52, 211, 153, 0.13);
+      --st-faite-tx: #6ee7b7;
+      --st-faite-bd: rgba(52, 211, 153, 0.26);
+
+      --st-postee-bg: rgba(148, 163, 184, 0.14);
+      --st-postee-tx: #cbd5e1;
+      --st-postee-bd: rgba(148, 163, 184, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(700px circle at 12% 8%, var(--orb-1), transparent 65%),
+        radial-gradient(800px circle at 88% 92%, var(--orb-2), transparent 65%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding: 28px 18px 48px;
+    }
+
+    .hidden { display: none !important; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Bouton Dark Mode flottant discret sur l'écran de login */
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--ghost-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .theme-btn:hover { background: var(--ghost-hover); }
+    .theme-btn:active { transform: scale(0.95); }
+    .theme-btn svg { width: 17px; height: 17px; }
+
+    /* LOGIN */
+    .login-wrap {
+      max-width: 380px;
+      margin: 12vh auto 0;
+      padding: 32px 28px;
+      border-radius: 24px;
+      position: relative;
+    }
+
+    .login-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .login-wrap h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .login-wrap p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .status-select {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--text-faint);
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--input-focus);
+      background: var(--glass-strong);
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
+    }
+
+    .btn-primary {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--ghost-bg);
+      color: var(--text);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-ghost:hover { background: var(--ghost-hover); }
+
+    .error-msg {
+      font-size: 13px;
+      color: var(--dot-err);
+      margin: 4px 0 12px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .header-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dot-wait);
+    }
+    .dot.ok { background: var(--dot-ok); }
+    .dot.err { background: var(--dot-err); }
+
+    /* BARRE D'AJOUT */
+    .add-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    /* TABLEAU */
+    .table-card {
+      border-radius: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      text-align: left;
+    }
+
+    thead th {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--hairline);
+      transition: background 0.12s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(128, 138, 155, 0.045); }
+
+    td {
+      padding: 15px 18px;
+      vertical-align: top;
+    }
+
+    .col-task { width: 34%; }
+    .col-status { width: 18%; }
+    .col-mod { width: 41%; }
+    .col-act { width: 7%; text-align: right; }
+
+    .task-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .task-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .status-select {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+
+    .status-select.st-encours {
+      background-color: var(--st-encours-bg);
+      color: var(--st-encours-tx);
+      border-color: var(--st-encours-bd);
+    }
+    .status-select.st-valider {
+      background-color: var(--st-valider-bg);
+      color: var(--st-valider-tx);
+      border-color: var(--st-valider-bd);
+    }
+    .status-select.st-faite {
+      background-color: var(--st-faite-bg);
+      color: var(--st-faite-tx);
+      border-color: var(--st-faite-bd);
+    }
+    .status-select.st-postee {
+      background-color: var(--st-postee-bg);
+      color: var(--st-postee-tx);
+      border-color: var(--st-postee-bd);
+    }
+
+    .status-select option {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .textarea {
+      font-size: 13.5px;
+      line-height: 1.45;
+      padding: 8px 11px;
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    .btn-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-faint);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-del:hover {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--dot-err);
+    }
+    .btn-del svg { width: 16px; height: 16px; }
+
+    .empty {
+      text-align: center;
+      padding: 40px 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 720px) {
+      .add-bar {
+        grid-template-columns: 1fr;
+      }
+      body { padding: 18px 12px 36px; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8 font-sans">
+<body>
 
-  <!-- ÉCRAN DE CONNEXION -->
-  <div id="login-screen" class="max-w-sm mx-auto mt-20 bg-white p-6 rounded-xl shadow-sm border border-slate-200 hidden">
-    <h1 class="text-xl font-bold text-slate-900 mb-1">Connexion</h1>
-    <p class="text-sm text-slate-500 mb-5">Accès réservé au suivi de tâches</p>
+  <!-- CONNEXION -->
+  <div id="login-screen" class="login-wrap glass hidden">
+    <div class="login-top">
+      <div>
+        <h1>Connexion</h1>
+        <p>Accès au tableau de suivi</p>
+      </div>
+      <button type="button" class="theme-btn" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
+    </div>
 
-    <form id="login-form" class="space-y-4">
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
-        <input id="login-email" type="email" required placeholder="vous@exemple.com"
-          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" class="input" type="email" required placeholder="vous@exemple.com">
       </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Mot de passe</label>
-        <input id="login-password" type="password" required placeholder="••••••••"
-          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <div class="field">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" class="input" type="password" required placeholder="••••••••">
       </div>
-      <p id="login-error" class="text-xs text-red-600 hidden"></p>
-      <button type="submit"
-        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm transition-colors cursor-pointer">
-        Se connecter
-      </button>
+      <p id="login-error" class="error-msg hidden"></p>
+      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 4px;">Se connecter</button>
     </form>
   </div>
 
-  <!-- APPLICATION (masquée tant que non connecté) -->
-  <div id="app-screen" class="max-w-6xl mx-auto hidden">
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+  <!-- APPLICATION -->
+  <div id="app-screen" class="container hidden">
+    <header class="header">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Tableau de suivi des tâches</h1>
-        <p class="text-sm text-slate-500">Connecté en tant que <span id="user-email" class="font-medium text-slate-700"></span></p>
+        <h1>Tâches</h1>
+        <p class="header-sub" id="user-email"></p>
       </div>
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-2 text-sm bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200">
-          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="status-text" class="text-slate-600 font-medium">Connexion...</span>
+      <div class="header-actions">
+        <div class="sync-pill glass">
+          <span id="status-dot" class="dot"></span>
+          <span id="status-text">Connexion...</span>
         </div>
-        <button onclick="logout()"
-          class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
-          Déconnexion
-        </button>
+        <button type="button" class="theme-btn" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
+        <button type="button" class="btn-ghost" onclick="logout()">Déconnexion</button>
       </div>
     </header>
 
-    <form id="add-task-form" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-3">
-      <input type="text" id="new-title" placeholder="Nom de la tâche *" required
-        class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-      <input type="text" id="new-desc" placeholder="Description (optionnelle)"
-        class="flex-[2] px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-      <button type="submit"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer whitespace-nowrap">
-        + Ajouter une tâche
-      </button>
+    <form id="add-task-form" class="add-bar glass">
+      <input type="text" id="new-title" class="input" placeholder="Nom de la tâche" required>
+      <input type="text" id="new-desc" class="input" placeholder="Description (optionnelle)">
+      <button type="submit" class="btn-primary">Ajouter</button>
     </form>
 
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-      <table class="w-full text-left border-collapse min-w-[750px]">
+    <div class="table-card glass">
+      <table>
         <thead>
-          <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
-            <th class="p-4 w-2/5 font-semibold">Tâche (Nom & Description)</th>
-            <th class="p-4 w-1/5 font-semibold">Statut</th>
-            <th class="p-4 w-2/5 font-semibold">Modifications</th>
-            <th class="p-4 w-12 text-center font-semibold">Action</th>
+          <tr>
+            <th class="col-task">Tâche</th>
+            <th class="col-status">Statut</th>
+            <th class="col-mod">Modifications</th>
+            <th class="col-act"></th>
           </tr>
         </thead>
-        <tbody id="tasks-body" class="divide-y divide-slate-200">
-          <tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">Chargement...</td></tr>
+        <tbody id="tasks-body">
+          <tr><td colspan="4" class="empty">Chargement...</td></tr>
         </tbody>
       </table>
     </div>
@@ -95,13 +530,33 @@
     let realtimeChannel = null;
     const timers = {};
 
-    function getStatusClasses(status) {
-      switch(status) {
-        case 'En cours': return 'bg-blue-50 text-blue-700 border-blue-200';
-        case 'À valider': return 'bg-amber-50 text-amber-700 border-amber-200';
-        case 'Faite': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        case 'Postée': return 'bg-purple-50 text-purple-700 border-purple-200';
-        default: return 'bg-slate-50 text-slate-700 border-slate-200';
+    const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+    const MOON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.innerHTML = theme === 'dark' ? SUN_ICON : MOON_ICON;
+      });
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    const savedTheme = localStorage.getItem('theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'En cours': return 'st-encours';
+        case 'À valider': return 'st-valider';
+        case 'Faite': return 'st-faite';
+        case 'Postée': return 'st-postee';
+        default: return 'st-postee';
       }
     }
 
@@ -112,7 +567,6 @@
       return d.innerHTML;
     }
 
-    // --- GESTION AUTHENTIFICATION ---
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       loginError.classList.add('hidden');
@@ -147,40 +601,40 @@
       }
     });
 
-    // --- TÂCHES ---
     async function fetchTasks() {
       const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: true });
       if (error) {
-        tasksBody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-red-500 text-sm">${escapeHtml(error.message)}</td></tr>`;
+        tasksBody.innerHTML = `<tr><td colspan="4" class="empty" style="color: var(--dot-err);">${escapeHtml(error.message)}</td></tr>`;
         return;
       }
       if (!data.length) {
-        tasksBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">Aucune tâche pour le moment.</td></tr>`;
+        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">Aucune tâche pour le moment.</td></tr>`;
         return;
       }
       const activeId = document.activeElement?.id;
       tasksBody.innerHTML = data.map(task => `
-        <tr class="hover:bg-slate-50/80 transition-colors">
-          <td class="p-4 align-top">
-            <div class="font-semibold text-slate-900">${escapeHtml(task.title)}</div>
-            ${task.description ? `<div class="text-sm text-slate-500 mt-1">${escapeHtml(task.description)}</div>` : ''}
+        <tr>
+          <td class="col-task">
+            <div class="task-title">${escapeHtml(task.title)}</div>
+            ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
           </td>
-          <td class="p-4 align-top">
+          <td class="col-status">
             <select id="status-${task.id}" onchange="updateTask('${task.id}', { status: this.value })"
-              class="w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${getStatusClasses(task.status)}">
+              class="status-select ${getStatusClass(task.status)}">
               ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${task.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
             </select>
           </td>
-          <td class="p-4 align-top">
-            <textarea id="mod-${task.id}" rows="2" placeholder="Ajouter une note..."
-              oninput="debouncedUpdate('${task.id}', this.value)"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y">${escapeHtml(task.modifications)}</textarea>
+          <td class="col-mod">
+            <textarea id="mod-${task.id}" rows="2" class="textarea" placeholder="Ajouter une note..."
+              oninput="debouncedUpdate('${task.id}', this.value)">${escapeHtml(task.modifications)}</textarea>
           </td>
-          <td class="p-4 align-top text-center">
-            <button onclick="deleteTask('${task.id}')" title="Supprimer"
-              class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+          <td class="col-act">
+            <button type="button" class="btn-del" onclick="deleteTask('${task.id}')" title="Supprimer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
               </svg>
             </button>
           </td>
@@ -208,7 +662,7 @@
     async function updateTask(id, updates) {
       if (updates.status) {
         const el = document.getElementById(`status-${id}`);
-        if (el) el.className = `w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${getStatusClasses(updates.status)}`;
+        if (el) el.className = `status-select ${getStatusClass(updates.status)}`;
       }
       await db.from('tasks').update(updates).eq('id', id);
     }
@@ -219,7 +673,7 @@
     }
 
     async function deleteTask(id) {
-      if (!confirm('Supprimer cette tâche définitivement ?')) return;
+      if (!confirm('Supprimer cette tâche ?')) return;
       await db.from('tasks').delete().eq('id', id);
     }
 
@@ -230,11 +684,11 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, fetchTasks)
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
-            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-            statusText.textContent = 'Synchronisé en direct';
+            statusDot.className = 'dot ok';
+            statusText.textContent = 'En direct';
           } else {
-            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-            statusText.textContent = 'Déconnecté';
+            statusDot.className = 'dot err';
+            statusText.textContent = 'Hors ligne';
           }
         });
     }
