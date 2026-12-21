@@ -221,9 +221,24 @@
     .theme-btn svg { width: 16px; height: 16px; }
     .btn-ghost { padding: 0 16px; font-family: inherit; font-size: 13px; font-weight: 500; }
 
+    .btn-small {
+      height: 32px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      background-color: var(--field);
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t);
+    }
+    .btn-small:hover { background-color: var(--field-on); }
+
     button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-    /* Connexion */
     .login-wrap {
       max-width: 390px;
       margin: 13vh auto 0;
@@ -253,7 +268,6 @@
     }
     .error-msg { margin: 4px 0 12px; font-size: 13px; color: var(--dot-err); }
 
-    /* En-tête */
     .header {
       display: flex;
       justify-content: space-between;
@@ -288,7 +302,6 @@
     .dot.ok { background-color: var(--dot-ok); }
     .dot.err { background-color: var(--dot-err); }
 
-    /* Barre supérieure */
     .toolbar {
       display: flex;
       flex-direction: column;
@@ -302,6 +315,13 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto;
       gap: 10px;
       align-items: center;
+    }
+    .admin-add-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
     }
     .sub-bar {
       display: flex;
@@ -376,7 +396,6 @@
     .filter-chip[data-filter="Postée"] .chip-dot   { background-color: var(--dot-postee); opacity: 1; }
     .filter-count { color: var(--text-faint); font-weight: 400; }
 
-    /* Tableaux */
     .table-card { border-radius: 22px; overflow-x: auto; }
     table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
     th {
@@ -407,532 +426,3 @@
     .status-select {
       --st-dot: var(--dot-postee);
       height: 36px;
-      min-width: 136px;
-      max-width: 164px;
-      padding: 0 30px;
-      font-size: 13px;
-      font-weight: 500;
-      border-radius: 10px;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image:
-        radial-gradient(circle closest-side, var(--st-dot) 0 88%, transparent 100%),
-        var(--chevron);
-      background-repeat: no-repeat;
-      background-position: 12px 50%, right 10px center;
-      background-size: 8px 8px, 12px 12px;
-    }
-    .status-select.st-encours { --st-dot: var(--dot-encours); }
-    .status-select.st-valider { --st-dot: var(--dot-valider); }
-    .status-select.st-terminee { --st-dot: var(--dot-terminee); }
-    .status-select.st-postee  { --st-dot: var(--dot-postee); }
-    .status-select option { background-color: var(--bg); color: var(--text); }
-
-    .textarea {
-      display: block;
-      min-height: 58px;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      resize: vertical;
-    }
-
-    .btn-del {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      color: var(--text-faint);
-      background-color: transparent;
-      border: 0;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color var(--t), color var(--t);
-    }
-    .btn-del:hover { color: var(--dot-err); background-color: var(--danger-soft); }
-    .btn-del svg { width: 16px; height: 16px; }
-
-    .empty { padding: 44px 20px; text-align: center; font-size: 13.5px; color: var(--text-muted); }
-
-    /* Section Terminée */
-    .completed-section {
-      margin-top: 22px;
-      border-radius: 22px;
-      overflow: hidden;
-    }
-    .completed-toggle {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 22px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      transition: background-color var(--t);
-    }
-    .completed-toggle:hover { background-color: var(--field); }
-    .completed-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .completed-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--dot-terminee);
-    }
-    .completed-count { color: var(--text-muted); font-weight: 400; }
-    .completed-body { border-top: 1px solid var(--line); overflow-x: auto; }
-
-    @media (max-width: 720px) {
-      body { padding: 18px 12px 44px; }
-      .add-bar { grid-template-columns: 1fr; }
-      .search-input { width: 100%; }
-      .sort-select { width: 100%; }
-      .controls-right { width: 100%; }
-      .header h1 { font-size: 26px; }
-      .input, .textarea, .status-select, .sort-select { font-size: 16px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .orb, .fade-in { animation: none !important; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
-  </style>
-</head>
-<body>
-
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
-  <!-- CONNEXION -->
-  <div id="login-screen" class="login-wrap glass fade-in hidden">
-    <div class="login-top">
-      <div>
-        <h1>Connexion</h1>
-        <p>Accès au tableau de suivi</p>
-      </div>
-      <button type="button" class="theme-btn" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
-    </div>
-
-    <form id="login-form">
-      <div class="field">
-        <label for="login-email">Email</label>
-        <input id="login-email" class="input" type="email" required placeholder="vous@exemple.com">
-      </div>
-      <div class="field">
-        <label for="login-password">Mot de passe</label>
-        <input id="login-password" class="input" type="password" required placeholder="••••••••">
-      </div>
-      <p id="login-error" class="error-msg hidden"></p>
-      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 4px;">Se connecter</button>
-    </form>
-  </div>
-
-  <!-- APPLICATION -->
-  <div id="app-screen" class="container fade-in hidden">
-    <header class="header">
-      <div>
-        <h1>Tâches</h1>
-        <p class="header-sub" id="user-email"></p>
-      </div>
-      <div class="header-actions">
-        <div class="sync-pill glass">
-          <span id="status-dot" class="dot"></span>
-          <span id="status-text">Connexion...</span>
-        </div>
-        <button type="button" class="theme-btn" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème"></button>
-        <button type="button" class="btn-ghost" onclick="logout()">Déconnexion</button>
-      </div>
-    </header>
-
-    <section class="toolbar glass" aria-label="Ajout, filtrage, recherche et tri">
-      <form id="add-task-form" class="add-bar">
-        <input type="text" id="new-title" class="input" placeholder="Nom de la tâche" required>
-        <input type="text" id="new-desc" class="input" placeholder="Description (optionnelle)">
-        <button type="submit" class="btn-primary">Ajouter</button>
-      </form>
-      <div class="sub-bar">
-        <div id="filters" class="filters" role="group" aria-label="Filtrer par statut"></div>
-        <div class="controls-right">
-          <input type="search" id="search-input" class="input search-input" placeholder="Rechercher par nom..." oninput="setSearch(this.value)">
-          <select id="sort-select" class="sort-select" aria-label="Trier les tâches" onchange="setSort(this.value)">
-            <option value="updated_desc">Modifiées récemment</option>
-            <option value="updated_asc">Modifiées anciennement</option>
-            <option value="created_asc">Création (anciennes)</option>
-            <option value="created_desc">Création (récentes)</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <div class="table-card glass">
-      <table>
-        <thead>
-          <tr>
-            <th class="col-task">Tâche</th>
-            <th class="col-status">Statut</th>
-            <th class="col-mod">Modifications</th>
-            <th class="col-act"></th>
-          </tr>
-        </thead>
-        <tbody id="tasks-body">
-          <tr><td colspan="4" class="empty">Chargement...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <section class="completed-section glass" aria-label="Tâches terminées">
-      <button type="button" class="completed-toggle" onclick="toggleCompleted()" aria-expanded="true">
-        <span class="completed-left">
-          <span class="completed-dot"></span>
-          <span>Terminées</span>
-          <span id="completed-count" class="completed-count">(0)</span>
-        </span>
-        <span id="completed-chevron" style="color: var(--text-muted); font-size: 12px;">Masquer</span>
-      </button>
-      <div id="completed-body" class="completed-body">
-        <table>
-          <tbody id="completed-tasks-body">
-            <tr><td colspan="4" class="empty">Aucune tâche terminée.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://okklpkigwcwmpwzsjkix.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const STATUS_OPTIONS = ['En cours', 'À valider', 'Terminée', 'Postée'];
-    const ACTIVE_STATUS_FILTERS = ['En cours', 'À valider', 'Postée'];
-
-    const loginScreen = document.getElementById('login-screen');
-    const appScreen = document.getElementById('app-screen');
-    const loginError = document.getElementById('login-error');
-    const tasksBody = document.getElementById('tasks-body');
-    const completedBody = document.getElementById('completed-tasks-body');
-    const completedContainer = document.getElementById('completed-body');
-    const completedCountEl = document.getElementById('completed-count');
-    const completedChevronEl = document.getElementById('completed-chevron');
-    const filtersEl = document.getElementById('filters');
-    const statusDot = document.getElementById('status-dot');
-    const statusText = document.getElementById('status-text');
-
-    let realtimeChannel = null;
-    let allTasks = [];
-    let activeFilter = 'Toutes';
-    let searchQuery = '';
-    let sortMode = 'updated_desc';
-    let completedOpen = true;
-    const timers = {};
-
-    const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
-    const MOON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
-      document.querySelectorAll('.theme-btn').forEach(btn => {
-        btn.innerHTML = theme === 'dark' ? SUN_ICON : MOON_ICON;
-      });
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    }
-
-    const savedTheme = localStorage.getItem('theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    applyTheme(savedTheme);
-
-    function getStatusClass(status) {
-      switch (status) {
-        case 'En cours': return 'st-encours';
-        case 'À valider': return 'st-valider';
-        case 'Terminée': return 'st-terminee';
-        case 'Postée': return 'st-postee';
-        default: return 'st-postee';
-      }
-    }
-
-    function escapeHtml(text) {
-      if (!text) return '';
-      const d = document.createElement('div');
-      d.textContent = text;
-      return d.innerHTML;
-    }
-
-    function formatDate(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function getTaskTime(task, mode) {
-      const raw = mode === 'created'
-        ? task.created_at
-        : (task.updated_at || task.created_at);
-      const t = new Date(raw || 0).getTime();
-      return Number.isNaN(t) ? 0 : t;
-    }
-
-    function sortTasks(list) {
-      return [...list].sort((a, b) => {
-        switch (sortMode) {
-          case 'updated_asc':
-            return getTaskTime(a, 'updated') - getTaskTime(b, 'updated');
-          case 'created_asc':
-            return getTaskTime(a, 'created') - getTaskTime(b, 'created');
-          case 'created_desc':
-            return getTaskTime(b, 'created') - getTaskTime(a, 'created');
-          case 'updated_desc':
-          default:
-            return getTaskTime(b, 'updated') - getTaskTime(a, 'updated');
-        }
-      });
-    }
-
-    function matchesSearch(task) {
-      const q = searchQuery.trim().toLowerCase();
-      if (!q) return true;
-      return (task.title || '').toLowerCase().includes(q);
-    }
-
-    function renderFilters() {
-      const activeTasks = allTasks.filter(t => t.status !== 'Terminée');
-      const labels = ['Toutes', ...ACTIVE_STATUS_FILTERS];
-      filtersEl.innerHTML = labels.map(label => {
-        const count = label === 'Toutes'
-          ? activeTasks.length
-          : activeTasks.filter(t => t.status === label).length;
-        const dot = label === 'Toutes' ? '' : '<span class="chip-dot"></span>';
-        const active = activeFilter === label ? ' active' : '';
-        return `
-          <button type="button" class="filter-chip${active}" data-filter="${label}" onclick="setFilter('${label}')">
-            ${dot}<span>${label}</span><span class="filter-count">${count}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setFilter(filter) {
-      activeFilter = filter;
-      renderFilters();
-      renderAll();
-    }
-
-    function setSearch(val) {
-      searchQuery = val;
-      renderAll();
-    }
-
-    function setSort(mode) {
-      sortMode = mode;
-      renderAll();
-    }
-
-    function toggleCompleted() {
-      completedOpen = !completedOpen;
-      completedContainer.classList.toggle('hidden', !completedOpen);
-      completedChevronEl.textContent = completedOpen ? 'Masquer' : 'Afficher';
-      document.querySelector('.completed-toggle')?.setAttribute('aria-expanded', String(completedOpen));
-    }
-
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      loginError.classList.add('hidden');
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        loginError.textContent = 'Email ou mot de passe incorrect.';
-        loginError.classList.remove('hidden');
-      }
-    });
-
-    async function logout() {
-      if (realtimeChannel) {
-        await db.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      await db.auth.signOut();
-    }
-
-    db.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        loginScreen.classList.add('hidden');
-        appScreen.classList.remove('hidden');
-        document.getElementById('user-email').textContent = session.user.email;
-        fetchTasks();
-        startRealtime();
-      } else {
-        appScreen.classList.add('hidden');
-        loginScreen.classList.remove('hidden');
-      }
-    });
-
-    function taskRowHtml(task) {
-      const stamp = formatDate(task.updated_at || task.created_at);
-      return `
-        <tr>
-          <td class="col-task">
-            <div class="task-title">${escapeHtml(task.title)}</div>
-            ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
-            ${stamp ? `<div class="task-meta">Modifiée le ${escapeHtml(stamp)}</div>` : ''}
-          </td>
-          <td class="col-status">
-            <select id="status-${task.id}" onchange="updateTask('${task.id}', { status: this.value })"
-              class="status-select ${getStatusClass(task.status)}">
-              ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${task.status === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-            </select>
-          </td>
-          <td class="col-mod">
-            <textarea id="mod-${task.id}" rows="2" class="textarea" placeholder="Ajouter une note..."
-              oninput="debouncedUpdate('${task.id}', this.value)">${escapeHtml(task.modifications)}</textarea>
-          </td>
-          <td class="col-act">
-            <button type="button" class="btn-del" onclick="deleteTask('${task.id}')" title="Supprimer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                <path d="M10 11v6M14 11v6"/>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-              </svg>
-            </button>
-          </td>
-        </tr>
-      `;
-    }
-
-    function renderAll() {
-      const activeId = document.activeElement?.id;
-      const searched = allTasks.filter(matchesSearch);
-
-      const activeList = sortTasks(
-        searched.filter(t => t.status !== 'Terminée' && (activeFilter === 'Toutes' || t.status === activeFilter))
-      );
-      const completedList = sortTasks(
-        searched.filter(t => t.status === 'Terminée')
-      );
-
-      const totalCompletedAll = allTasks.filter(t => t.status === 'Terminée').length;
-      completedCountEl.textContent = searchQuery.trim()
-        ? `(${completedList.length}/${totalCompletedAll})`
-        : `(${totalCompletedAll})`;
-
-      if (!activeList.length) {
-        let msg = 'Aucune tâche active pour le moment.';
-        if (searchQuery.trim()) {
-          msg = `Aucune tâche correspondant à « ${escapeHtml(searchQuery.trim())} ».`;
-        } else if (activeFilter !== 'Toutes') {
-          msg = `Aucune tâche avec le statut « ${escapeHtml(activeFilter)} ».`;
-        }
-        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
-      } else {
-        tasksBody.innerHTML = activeList.map(taskRowHtml).join('');
-      }
-
-      if (!completedList.length) {
-        const msg = searchQuery.trim()
-          ? 'Aucune tâche terminée correspondante.'
-          : 'Aucune tâche terminée.';
-        completedBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
-      } else {
-        completedBody.innerHTML = completedList.map(taskRowHtml).join('');
-      }
-
-      if (activeId) document.getElementById(activeId)?.focus();
-    }
-
-    async function fetchTasks() {
-      const { data, error } = await db.from('tasks').select('*');
-      if (error) {
-        tasksBody.innerHTML = `<tr><td colspan="4" class="empty" style="color: var(--dot-err);">${escapeHtml(error.message)}</td></tr>`;
-        return;
-      }
-      allTasks = data || [];
-      renderFilters();
-      renderAll();
-    }
-
-    document.getElementById('add-task-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const titleInput = document.getElementById('new-title');
-      const descInput = document.getElementById('new-desc');
-      const nowIso = new Date().toISOString();
-      const { error } = await db.from('tasks').insert([{
-        title: titleInput.value.trim(),
-        description: descInput.value.trim(),
-        status: 'En cours',
-        modifications: '',
-        updated_at: nowIso
-      }]);
-      if (!error) {
-        titleInput.value = '';
-        descInput.value = '';
-      }
-    });
-
-    async function updateTask(id, updates) {
-      const nowIso = new Date().toISOString();
-      const payload = { ...updates, updated_at: nowIso };
-
-      allTasks = allTasks.map(t => t.id === id ? { ...t, ...payload } : t);
-      renderFilters();
-      renderAll();
-
-      const { error } = await db.from('tasks').update(payload).eq('id', id);
-      if (error && String(error.message || '').includes('updated_at')) {
-        await db.from('tasks').update(updates).eq('id', id);
-      }
-    }
-
-    function debouncedUpdate(id, value) {
-      clearTimeout(timers[id]);
-      timers[id] = setTimeout(() => updateTask(id, { modifications: value }), 500);
-    }
-
-    async function deleteTask(id) {
-      if (!confirm('Supprimer cette tâche ?')) return;
-      await db.from('tasks').delete().eq('id', id);
-    }
-
-    function startRealtime() {
-      if (realtimeChannel) return;
-      realtimeChannel = db
-        .channel('public:tasks')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, fetchTasks)
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            statusDot.className = 'dot ok';
-            statusText.textContent = 'En direct';
-          } else {
-            statusDot.className = 'dot err';
-            statusText.textContent = 'Hors ligne';
-          }
-        });
-    }
-  </script>
-</body>
-</html>
