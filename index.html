@@ -15,17 +15,14 @@
       --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       --t: 150ms;
 
-      /* Fond et bulles conservés */
       --bg: #eff1f4;
       --orb-1: rgba(176, 192, 214, 0.52);
       --orb-2: rgba(206, 215, 228, 0.62);
       --orb-3: rgba(186, 206, 200, 0.36);
 
-      /* Surfaces sans liseré clair plus lumineux */
       --surface: rgba(255, 255, 255, 0.68);
       --surface-elevated: rgba(255, 255, 255, 0.84);
       --line: rgba(22, 27, 38, 0.08);
-      --line-hover: rgba(22, 27, 38, 0.16);
       --focus: rgba(22, 27, 38, 0.42);
       --shadow: 0 12px 32px rgba(22, 27, 38, 0.05);
 
@@ -42,7 +39,7 @@
 
       --dot-encours: #4a6fa8;
       --dot-valider: #b98231;
-      --dot-faite: #52846a;
+      --dot-terminee: #52846a;
       --dot-postee: #8b909b;
 
       --dot-ok: #52846a;
@@ -64,7 +61,6 @@
       --surface: rgba(22, 25, 31, 0.72);
       --surface-elevated: rgba(30, 34, 42, 0.88);
       --line: rgba(233, 235, 239, 0.07);
-      --line-hover: rgba(233, 235, 239, 0.16);
       --focus: rgba(233, 235, 239, 0.42);
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
 
@@ -81,7 +77,7 @@
 
       --dot-encours: #8aa8d8;
       --dot-valider: #d6a95c;
-      --dot-faite: #86b89b;
+      --dot-terminee: #86b89b;
       --dot-postee: #9298a4;
 
       --dot-ok: #86b89b;
@@ -97,7 +93,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 20px 56px;
+      padding: 32px 20px 64px;
       position: relative;
       overflow-x: hidden;
       font-family: var(--font);
@@ -109,7 +105,6 @@
 
     .hidden { display: none !important; }
 
-    /* Bulles floues d'arrière-plan */
     .ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .orb {
       position: absolute;
@@ -166,8 +161,7 @@
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
     .fade-in { animation: fade-in 0.24s var(--ease) both; }
 
-    /* Contrôles */
-    .input, .textarea, .status-select {
+    .input, .textarea, .status-select, .sort-select {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
@@ -179,10 +173,10 @@
       outline: none;
       transition: background-color var(--t), border-color var(--t);
     }
-    .input:hover, .textarea:hover, .status-select:hover {
+    .input:hover, .textarea:hover, .status-select:hover, .sort-select:hover {
       background-color: var(--field-on);
     }
-    .input:focus, .textarea:focus, .status-select:focus-visible {
+    .input:focus, .textarea:focus, .status-select:focus-visible, .sort-select:focus-visible {
       background-color: var(--surface-elevated);
       border-color: var(--focus);
     }
@@ -294,7 +288,7 @@
     .dot.ok { background-color: var(--dot-ok); }
     .dot.err { background-color: var(--dot-err); }
 
-    /* Barre supérieure : ajout + filtres compacts */
+    /* Barre supérieure */
     .toolbar {
       display: flex;
       flex-direction: column;
@@ -309,12 +303,49 @@
       gap: 10px;
       align-items: center;
     }
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 0 4px;
     }
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      width: 220px;
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 999px;
+    }
+    .sort-select {
+      width: auto;
+      height: 34px;
+      padding: 0 30px 0 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 999px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 12px 12px;
+    }
+    .sort-select option { background-color: var(--bg); color: var(--text); }
+
     .filter-chip {
       display: inline-flex;
       align-items: center;
@@ -331,14 +362,8 @@
       cursor: pointer;
       transition: background-color var(--t), color var(--t);
     }
-    .filter-chip:hover {
-      color: var(--text);
-      background-color: var(--field);
-    }
-    .filter-chip.active {
-      color: var(--text);
-      background-color: var(--field-on);
-    }
+    .filter-chip:hover { color: var(--text); background-color: var(--field); }
+    .filter-chip.active { color: var(--text); background-color: var(--field-on); }
     .filter-chip .chip-dot {
       width: 6px;
       height: 6px;
@@ -348,11 +373,10 @@
     }
     .filter-chip[data-filter="En cours"] .chip-dot { background-color: var(--dot-encours); opacity: 1; }
     .filter-chip[data-filter="À valider"] .chip-dot { background-color: var(--dot-valider); opacity: 1; }
-    .filter-chip[data-filter="Faite"] .chip-dot    { background-color: var(--dot-faite); opacity: 1; }
     .filter-chip[data-filter="Postée"] .chip-dot   { background-color: var(--dot-postee); opacity: 1; }
     .filter-count { color: var(--text-faint); font-weight: 400; }
 
-    /* Tableau horizontal */
+    /* Tableaux */
     .table-card { border-radius: 22px; overflow-x: auto; }
     table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
     th {
@@ -378,6 +402,7 @@
 
     .task-title { padding-top: 8px; font-size: 15px; font-weight: 500; line-height: 20px; }
     .task-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+    .task-meta { margin-top: 6px; font-size: 12px; color: var(--text-faint); }
 
     .status-select {
       --st-dot: var(--dot-postee);
@@ -400,7 +425,7 @@
     }
     .status-select.st-encours { --st-dot: var(--dot-encours); }
     .status-select.st-valider { --st-dot: var(--dot-valider); }
-    .status-select.st-faite   { --st-dot: var(--dot-faite); }
+    .status-select.st-terminee { --st-dot: var(--dot-terminee); }
     .status-select.st-postee  { --st-dot: var(--dot-postee); }
     .status-select option { background-color: var(--bg); color: var(--text); }
 
@@ -428,13 +453,52 @@
     .btn-del:hover { color: var(--dot-err); background-color: var(--danger-soft); }
     .btn-del svg { width: 16px; height: 16px; }
 
-    .empty { padding: 48px 20px; text-align: center; font-size: 13.5px; color: var(--text-muted); }
+    .empty { padding: 44px 20px; text-align: center; font-size: 13.5px; color: var(--text-muted); }
+
+    /* Section Terminée */
+    .completed-section {
+      margin-top: 22px;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .completed-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--t);
+    }
+    .completed-toggle:hover { background-color: var(--field); }
+    .completed-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .completed-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--dot-terminee);
+    }
+    .completed-count { color: var(--text-muted); font-weight: 400; }
+    .completed-body { border-top: 1px solid var(--line); overflow-x: auto; }
 
     @media (max-width: 720px) {
-      body { padding: 18px 12px 40px; }
+      body { padding: 18px 12px 44px; }
       .add-bar { grid-template-columns: 1fr; }
+      .search-input { width: 100%; }
+      .sort-select { width: 100%; }
+      .controls-right { width: 100%; }
       .header h1 { font-size: 26px; }
-      .input, .textarea, .status-select { font-size: 16px; }
+      .input, .textarea, .status-select, .sort-select { font-size: 16px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -492,13 +556,24 @@
       </div>
     </header>
 
-    <section class="toolbar glass" aria-label="Ajout et filtrage">
+    <section class="toolbar glass" aria-label="Ajout, filtrage, recherche et tri">
       <form id="add-task-form" class="add-bar">
         <input type="text" id="new-title" class="input" placeholder="Nom de la tâche" required>
         <input type="text" id="new-desc" class="input" placeholder="Description (optionnelle)">
         <button type="submit" class="btn-primary">Ajouter</button>
       </form>
-      <div id="filters" class="filters" role="group" aria-label="Filtrer par statut"></div>
+      <div class="sub-bar">
+        <div id="filters" class="filters" role="group" aria-label="Filtrer par statut"></div>
+        <div class="controls-right">
+          <input type="search" id="search-input" class="input search-input" placeholder="Rechercher par nom..." oninput="setSearch(this.value)">
+          <select id="sort-select" class="sort-select" aria-label="Trier les tâches" onchange="setSort(this.value)">
+            <option value="updated_desc">Modifiées récemment</option>
+            <option value="updated_asc">Modifiées anciennement</option>
+            <option value="created_asc">Création (anciennes)</option>
+            <option value="created_desc">Création (récentes)</option>
+          </select>
+        </div>
+      </div>
     </section>
 
     <div class="table-card glass">
@@ -516,6 +591,24 @@
         </tbody>
       </table>
     </div>
+
+    <section class="completed-section glass" aria-label="Tâches terminées">
+      <button type="button" class="completed-toggle" onclick="toggleCompleted()" aria-expanded="true">
+        <span class="completed-left">
+          <span class="completed-dot"></span>
+          <span>Terminées</span>
+          <span id="completed-count" class="completed-count">(0)</span>
+        </span>
+        <span id="completed-chevron" style="color: var(--text-muted); font-size: 12px;">Masquer</span>
+      </button>
+      <div id="completed-body" class="completed-body">
+        <table>
+          <tbody id="completed-tasks-body">
+            <tr><td colspan="4" class="empty">Aucune tâche terminée.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -523,17 +616,27 @@
     const SUPABASE_KEY = 'sb_publishable_7tUCscqmlDTDDn60JmVyog_qd3Lrf9c';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const STATUS_OPTIONS = ['En cours', 'À valider', 'Faite', 'Postée'];
+    const STATUS_OPTIONS = ['En cours', 'À valider', 'Terminée', 'Postée'];
+    const ACTIVE_STATUS_FILTERS = ['En cours', 'À valider', 'Postée'];
+
     const loginScreen = document.getElementById('login-screen');
     const appScreen = document.getElementById('app-screen');
     const loginError = document.getElementById('login-error');
     const tasksBody = document.getElementById('tasks-body');
+    const completedBody = document.getElementById('completed-tasks-body');
+    const completedContainer = document.getElementById('completed-body');
+    const completedCountEl = document.getElementById('completed-count');
+    const completedChevronEl = document.getElementById('completed-chevron');
     const filtersEl = document.getElementById('filters');
     const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
+
     let realtimeChannel = null;
     let allTasks = [];
     let activeFilter = 'Toutes';
+    let searchQuery = '';
+    let sortMode = 'updated_desc';
+    let completedOpen = true;
     const timers = {};
 
     const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
@@ -560,7 +663,7 @@
       switch (status) {
         case 'En cours': return 'st-encours';
         case 'À valider': return 'st-valider';
-        case 'Faite': return 'st-faite';
+        case 'Terminée': return 'st-terminee';
         case 'Postée': return 'st-postee';
         default: return 'st-postee';
       }
@@ -573,12 +676,55 @@
       return d.innerHTML;
     }
 
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getTaskTime(task, mode) {
+      const raw = mode === 'created'
+        ? task.created_at
+        : (task.updated_at || task.created_at);
+      const t = new Date(raw || 0).getTime();
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    function sortTasks(list) {
+      return [...list].sort((a, b) => {
+        switch (sortMode) {
+          case 'updated_asc':
+            return getTaskTime(a, 'updated') - getTaskTime(b, 'updated');
+          case 'created_asc':
+            return getTaskTime(a, 'created') - getTaskTime(b, 'created');
+          case 'created_desc':
+            return getTaskTime(b, 'created') - getTaskTime(a, 'created');
+          case 'updated_desc':
+          default:
+            return getTaskTime(b, 'updated') - getTaskTime(a, 'updated');
+        }
+      });
+    }
+
+    function matchesSearch(task) {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (task.title || '').toLowerCase().includes(q);
+    }
+
     function renderFilters() {
-      const labels = ['Toutes', ...STATUS_OPTIONS];
+      const activeTasks = allTasks.filter(t => t.status !== 'Terminée');
+      const labels = ['Toutes', ...ACTIVE_STATUS_FILTERS];
       filtersEl.innerHTML = labels.map(label => {
         const count = label === 'Toutes'
-          ? allTasks.length
-          : allTasks.filter(t => t.status === label).length;
+          ? activeTasks.length
+          : activeTasks.filter(t => t.status === label).length;
         const dot = label === 'Toutes' ? '' : '<span class="chip-dot"></span>';
         const active = activeFilter === label ? ' active' : '';
         return `
@@ -592,7 +738,24 @@
     function setFilter(filter) {
       activeFilter = filter;
       renderFilters();
-      renderTasks();
+      renderAll();
+    }
+
+    function setSearch(val) {
+      searchQuery = val;
+      renderAll();
+    }
+
+    function setSort(mode) {
+      sortMode = mode;
+      renderAll();
+    }
+
+    function toggleCompleted() {
+      completedOpen = !completedOpen;
+      completedContainer.classList.toggle('hidden', !completedOpen);
+      completedChevronEl.textContent = completedOpen ? 'Masquer' : 'Afficher';
+      document.querySelector('.completed-toggle')?.setAttribute('aria-expanded', String(completedOpen));
     }
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -629,25 +792,14 @@
       }
     });
 
-    function renderTasks() {
-      const filtered = activeFilter === 'Toutes'
-        ? allTasks
-        : allTasks.filter(t => t.status === activeFilter);
-
-      if (!filtered.length) {
-        const msg = allTasks.length
-          ? `Aucune tâche avec le statut « ${escapeHtml(activeFilter)} ».`
-          : 'Aucune tâche pour le moment.';
-        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
-        return;
-      }
-
-      const activeId = document.activeElement?.id;
-      tasksBody.innerHTML = filtered.map(task => `
+    function taskRowHtml(task) {
+      const stamp = formatDate(task.updated_at || task.created_at);
+      return `
         <tr>
           <td class="col-task">
             <div class="task-title">${escapeHtml(task.title)}</div>
             ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
+            ${stamp ? `<div class="task-meta">Modifiée le ${escapeHtml(stamp)}</div>` : ''}
           </td>
           <td class="col-status">
             <select id="status-${task.id}" onchange="updateTask('${task.id}', { status: this.value })"
@@ -670,30 +822,71 @@
             </button>
           </td>
         </tr>
-      `).join('');
+      `;
+    }
+
+    function renderAll() {
+      const activeId = document.activeElement?.id;
+      const searched = allTasks.filter(matchesSearch);
+
+      const activeList = sortTasks(
+        searched.filter(t => t.status !== 'Terminée' && (activeFilter === 'Toutes' || t.status === activeFilter))
+      );
+      const completedList = sortTasks(
+        searched.filter(t => t.status === 'Terminée')
+      );
+
+      const totalCompletedAll = allTasks.filter(t => t.status === 'Terminée').length;
+      completedCountEl.textContent = searchQuery.trim()
+        ? `(${completedList.length}/${totalCompletedAll})`
+        : `(${totalCompletedAll})`;
+
+      if (!activeList.length) {
+        let msg = 'Aucune tâche active pour le moment.';
+        if (searchQuery.trim()) {
+          msg = `Aucune tâche correspondant à « ${escapeHtml(searchQuery.trim())} ».`;
+        } else if (activeFilter !== 'Toutes') {
+          msg = `Aucune tâche avec le statut « ${escapeHtml(activeFilter)} ».`;
+        }
+        tasksBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
+      } else {
+        tasksBody.innerHTML = activeList.map(taskRowHtml).join('');
+      }
+
+      if (!completedList.length) {
+        const msg = searchQuery.trim()
+          ? 'Aucune tâche terminée correspondante.'
+          : 'Aucune tâche terminée.';
+        completedBody.innerHTML = `<tr><td colspan="4" class="empty">${msg}</td></tr>`;
+      } else {
+        completedBody.innerHTML = completedList.map(taskRowHtml).join('');
+      }
+
       if (activeId) document.getElementById(activeId)?.focus();
     }
 
     async function fetchTasks() {
-      const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: true });
+      const { data, error } = await db.from('tasks').select('*');
       if (error) {
         tasksBody.innerHTML = `<tr><td colspan="4" class="empty" style="color: var(--dot-err);">${escapeHtml(error.message)}</td></tr>`;
         return;
       }
       allTasks = data || [];
       renderFilters();
-      renderTasks();
+      renderAll();
     }
 
     document.getElementById('add-task-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const titleInput = document.getElementById('new-title');
       const descInput = document.getElementById('new-desc');
+      const nowIso = new Date().toISOString();
       const { error } = await db.from('tasks').insert([{
         title: titleInput.value.trim(),
         description: descInput.value.trim(),
         status: 'En cours',
-        modifications: ''
+        modifications: '',
+        updated_at: nowIso
       }]);
       if (!error) {
         titleInput.value = '';
@@ -702,13 +895,17 @@
     });
 
     async function updateTask(id, updates) {
-      if (updates.status) {
-        const el = document.getElementById(`status-${id}`);
-        if (el) el.className = `status-select ${getStatusClass(updates.status)}`;
-        allTasks = allTasks.map(t => t.id === id ? { ...t, status: updates.status } : t);
-        renderFilters();
+      const nowIso = new Date().toISOString();
+      const payload = { ...updates, updated_at: nowIso };
+
+      allTasks = allTasks.map(t => t.id === id ? { ...t, ...payload } : t);
+      renderFilters();
+      renderAll();
+
+      const { error } = await db.from('tasks').update(payload).eq('id', id);
+      if (error && String(error.message || '').includes('updated_at')) {
+        await db.from('tasks').update(updates).eq('id', id);
       }
-      await db.from('tasks').update(updates).eq('id', id);
     }
 
     function debouncedUpdate(id, value) {
